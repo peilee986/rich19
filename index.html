@@ -1,16 +1,60 @@
-<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RICH19 午餐抽籤機</title>
-<style>*{box-sizing:border-box}body{margin:0;background:#fff8ec;color:#40352b;font:16px system-ui,"Noto Sans TC",sans-serif}main{max-width:760px;margin:auto;padding:18px}h1{font-size:30px;margin:8px 0}h2{font-size:20px}small{color:#786b59}.hero{background:white;border:2px dashed #e6b45b;border-radius:18px;padding:22px 14px;text-align:center;margin:18px 0}button,input{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:10px 14px;background:#eee2cf;color:#554331;min-height:44px}button:disabled{opacity:.5;cursor:default}.draw{background:#b95b15;color:white;width:100%;font-weight:bold;font-size:20px}.result{font-size:26px;font-weight:bold;color:#994815;margin:14px 0;overflow-wrap:anywhere}.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}.item{background:white;border:1px solid #eadcc8;border-radius:10px;padding:8px;display:flex;align-items:center;gap:8px}.item span{flex:1;overflow-wrap:anywhere}.used{opacity:.55}input[type=text]{padding:10px;border:1px solid #d7c5aa;border-radius:8px;min-width:0;flex:1;background:white;color:#40352b}input[type=checkbox]{width:20px;height:20px;accent-color:#b95b15}.remove{padding:4px 10px}#history{line-height:1.8;overflow-wrap:anywhere}</style>
-<main><small>RICH19 · 同事午餐日常</small><h1>今天吃什麼？</h1><small>台灣大道三段 658 號出發</small><div class="hero"><div style="font-size:38px">🎲</div><div class="result" id="result" aria-live="polite">交給命運決定！</div><p id="detail">準備好就開始抽籤</p><button class="draw" id="draw">抽出今天的午餐</button></div>
-<div class="controls"><label><input type="checkbox" id="unique" checked> 避免重複抽到</label><button id="reset">重置抽籤紀錄</button></div><small id="count"></small>
-<h2>午餐候選名單</h2><small>取消勾選可暫時排除店家。部分店家尚未確認步行 10 分鐘內。</small><div class="controls"><input type="text" id="newname" placeholder="輸入新店家名稱" maxlength="100"><button id="add">新增店家</button></div><div class="list" id="list"></div><h2>抽籤紀錄</h2><div id="history"></div><p><small>紀錄與名單儲存在目前裝置的瀏覽器中，不會與其他同事同步。</small></p></main>
-<script>
-(()=>{const $=id=>document.getElementById(id);const names=['嘿小麵','白米咖啡早午餐工坊','迷霧早午餐','米撰雞腿霸王便當','沙拉嗑','雋永邨台灣小吃','金大元便當','上安美食傳統肉粥','鬍鬚張魯肉飯','林記飯館','李媽媽麵館','合緣素齋','犒－麵・飯・小籠包','Poke Go 波奇走走','九華樓'];
-const fresh=()=>({items:names.map((name,id)=>({id,name,on:true})),history:[],used:[],next:names.length,unique:true,last:null});let s=fresh();try{const v=JSON.parse(localStorage.getItem('rich19lunch-v1'));if(v&&Array.isArray(v.items)&&Array.isArray(v.history)&&Array.isArray(v.used))s=v}catch(e){}
-function save(){try{localStorage.setItem('rich19lunch-v1',JSON.stringify(s))}catch(e){}}
-function available(){return s.items.filter(x=>x.on&&(!s.unique||!s.used.includes(x.id)))}
-function render(){ $('unique').checked=s.unique;$('list').replaceChildren();s.items.forEach(x=>{let d=document.createElement('div');d.className='item'+(s.used.includes(x.id)?' used':'');let c=document.createElement('input');c.type='checkbox';c.checked=x.on;c.setAttribute('aria-label',x.name+' 納入抽籤');c.onchange=()=>{x.on=c.checked;save();render()};let t=document.createElement('span');t.textContent=x.name;let b=document.createElement('button');b.className='remove';b.textContent='×';b.setAttribute('aria-label','刪除 '+x.name);b.onclick=()=>{s.items=s.items.filter(y=>y.id!==x.id);save();render()};d.append(c,t,b);$('list').append(d)});$('count').textContent='可抽店家：'+available().length+' 間／候選 '+s.items.length+' 間';$('draw').disabled=!available().length;$('history').replaceChildren();if(!s.history.length)$('history').textContent='尚無紀錄';else s.history.slice().reverse().forEach(h=>{let d=document.createElement('div');d.textContent=h; $('history').append(d)});$('result').textContent=s.last||'交給命運決定！';$('detail').textContent=s.last?'今天就吃這間！':'準備好就開始抽籤';}
-$('draw').onclick=()=>{let a=available();if(!a.length)return;let x=a[Math.floor(Math.random()*a.length)];s.last=x.name;s.history.push(x.name);if(!s.used.includes(x.id))s.used.push(x.id);save();render()};
-$('reset').onclick=()=>{s.used=[];s.history=[];s.last=null;save();render()};$('unique').onchange=()=>{s.unique=$('unique').checked;save();render()};
-function add(){let n=$('newname').value.trim();if(!n)return;if(!s.items.some(x=>x.name===n))s.items.push({id:s.next++,name:n,on:true});$('newname').value='';save();render()}
-$('add').onclick=add;$('newname').onkeydown=e=>{if(e.key==='Enter')add()};render();
-})();</script></html>
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RICH19 午餐轉盤</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff3e4;color:#594337;font-family:system-ui,"Microsoft JhengHei",sans-serif}main{max-width:760px;margin:auto;padding:22px 16px 40px}h1{text-align:center;margin:8px 0;font-size:30px;letter-spacing:.03em}p{text-align:center;color:#806c5e}.wheel{position:relative;width:min(100%,440px);margin:28px auto 16px}.wheel svg{display:block;width:100%;height:auto;filter:drop-shadow(0 5px 8px #0002)}.pointer{position:absolute;top:-12px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:29px solid #a65b32;z-index:2}button{cursor:pointer;font:inherit;border:0;border-radius:12px;padding:12px 18px;background:#f5e7d7;color:#594337}button:disabled{opacity:.5;cursor:wait}#spin{display:block;margin:12px auto;background:#d97732;color:white;box-shadow:0 4px 12px #d9773233;font-weight:bold;font-size:20px;width:min(100%,340px)}#result{background:#fffcf7;border:1px solid #ead8c6;border-radius:16px;text-align:center;padding:18px;margin:16px 0;font-size:24px;font-weight:bold;min-height:70px}details{background:#fffcf7;border:1px solid #ead8c6;border-radius:12px;padding:14px;margin:12px 0}summary{cursor:pointer;font-weight:bold}.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-top:12px}.item{display:flex;align-items:center;gap:7px;padding:5px;font-size:14px}.item input{width:18px;height:18px;accent-color:#d97732}.add{display:flex;gap:8px;margin-top:12px}.add input{min-width:0;flex:1;padding:10px;border:1px solid #ccc;border-radius:8px;font:inherit}.small{font-size:13px;color:#806c5e}li{margin:5px 0}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+</style></head><body><main><h1>🍱 RICH19 午餐轉盤</h1><p>今天吃什麼？交給命運決定！</p>
+<div class="wheel"><div class="pointer"></div><svg id="wheel" viewBox="0 0 400 400" role="img" aria-label="午餐抽籤轉盤"></svg></div>
+<button id="spin">開始抽籤</button><div id="result" aria-live="polite">等待抽籤</div>
+<details open><summary>店家名單（勾選參加抽籤）</summary><div class="small">轉盤上的數字對應下方編號；取消勾選即可排除。</div><div id="list" class="list"></div><div class="add"><input id="new" placeholder="新增店家名稱" maxlength="60"><button id="add">新增</button></div><div class="actions"><button id="all">全部勾選</button><button id="none">全部取消</button></div></details>
+<details><summary>抽籤紀錄</summary><ol id="history"></ol><button id="clear">清除紀錄</button></details><p class="small">名單與紀錄儲存在目前的瀏覽器，不會與其他裝置同步。</p>
+</main><script>
+const defaults=['嘿小麵','白米咖啡早午餐工坊','迷霧早午餐','雋永邨台灣小吃','金大元便當','鬍鬚張魯肉飯','林記飯館','合緣素齋','Poke Go 波奇走走','貓咪吐司','魚吃土','mosaic cafe','q burger','自助餐','有你蒸好','燒臘','森林','炙燒先生','蔡記麻辣蚵仔麵線','牛好麵熟','築也平價日本料理','亞洲雞腿王','全家','711','一豪記傳統小吃','老客馥粥品專賣連鎖','鵝媽媽','當歸鴨','陳老爹鐵路便當','嗷嗷早午餐','樂滿福板烤吐司','八米澤','好野人義式創意廚房','八方雲集','昇禾壽司'];
+const $=id=>document.getElementById(id), key='rich19-wheel-v1';
+let data={items:defaults.map(name=>({name,on:true})),history:[]};
+try{const s=JSON.parse(localStorage.getItem(key));if(s&&Array.isArray(s.items)&&Array.isArray(s.history))data=s;}catch(e){}
+// Update existing browser lists without losing personal choices or history.
+data.items=data.items.filter(v=>v.name!=='沙拉嗑');
+for(const name of ['樂滿福板烤吐司','八米澤','好野人義式創意廚房','八方雲集','昇禾壽司']){
+ if(!data.items.some(v=>v.name===name))data.items.push({name,on:true});
+}
+let rotation=0,busy=false,active=[];
+function save(){try{localStorage.setItem(key,JSON.stringify(data));}catch(e){}}
+const colors=['#f4b183','#ffe1b3','#f8c9a5','#f5d69c','#eaa77e','#fff0d5','#e9c2a3'];
+const pt=a=>[200+185*Math.sin(a*Math.PI/180),200-185*Math.cos(a*Math.PI/180)];
+function draw(){
+ active=data.items.map((v,i)=>({...v,i})).filter(v=>v.on);
+ const svg=$('wheel');svg.replaceChildren();rotation=0;svg.style.transition='none';svg.style.transform='rotate(0deg)';
+ const ns='http://www.w3.org/2000/svg';
+ function el(tag,attrs,txt){const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(txt!==undefined)n.textContent=txt;svg.append(n);}
+ const n=active.length;
+ if(!n){el('circle',{cx:200,cy:200,r:185,fill:'#f5e7d7'});el('text',{x:200,y:205,'text-anchor':'middle',fill:'#a65b32'},'請勾選店家');}
+ for(let j=0;j<n;j++){
+ const step=360/n,a=j*step-step/2,b=a+step,A=pt(a),B=pt(b);
+ if(n===1)el('circle',{cx:200,cy:200,r:185,fill:colors[0]});
+ else el('path',{d:`M200 200 L${A[0]} ${A[1]} A185 185 0 ${step>180?1:0} 1 ${B[0]} ${B[1]} Z`,fill:colors[j%colors.length],stroke:'#fffcf7','stroke-width':1});
+ const r=153,ang=j*step,x=200+r*Math.sin(ang*Math.PI/180),y=200-r*Math.cos(ang*Math.PI/180);
+ el('text',{x,y,fill:'#594337','text-anchor':'middle','dominant-baseline':'central','font-size':n>40?12:16,'font-weight':'bold',transform:`rotate(${ang} ${x} ${y})`},String(active[j].i+1));
+ }
+ el('circle',{cx:200,cy:200,r:22,fill:'#fff3e4',stroke:'#a65b32','stroke-width':3});
+ $('spin').disabled=!n;
+}
+function renderList(){
+ $('list').replaceChildren();
+ data.items.forEach((v,i)=>{const label=document.createElement('label');label.className='item';const c=document.createElement('input');c.type='checkbox';c.checked=v.on;c.onchange=()=>{v.on=c.checked;save();draw();};label.append(c,document.createTextNode(`${i+1}. ${v.name}`));$('list').append(label);});
+}
+function history(){ $('history').replaceChildren();data.history.forEach(v=>{const li=document.createElement('li');li.textContent=v;$('history').append(li);});}
+function lock(v){busy=v;document.querySelectorAll('input,button').forEach(e=>e.disabled=v);$('spin').disabled=v||!active.length;}
+$('spin').onclick=()=>{
+ if(busy||!active.length)return;
+ const n=active.length,j=Math.floor(Math.random()*n),step=360/n,target=(360-j*step)%360;
+ const delta=(target-rotation%360+360)%360;
+ rotation+=360*5+delta;lock(true);$('result').textContent='轉盤轉動中…';
+ const w=$('wheel');w.style.transition='transform 4s cubic-bezier(.12,.65,.12,1)';w.style.transform=`rotate(${rotation}deg)`;
+ setTimeout(()=>{const name=active[j].name;$('result').textContent='今天吃：'+name;data.history.unshift(new Date().toLocaleString('zh-TW')+'　'+name);data.history=data.history.slice(0,100);save();history();lock(false);},4100);
+};
+$('add').onclick=()=>{const name=$('new').value.trim();if(!name)return;data.items.push({name,on:true});$('new').value='';save();renderList();draw();};
+$('all').onclick=()=>{data.items.forEach(v=>v.on=true);save();renderList();draw();};
+$('none').onclick=()=>{data.items.forEach(v=>v.on=false);save();renderList();draw();};
+$('clear').onclick=()=>{data.history=[];save();history();};
+save();renderList();draw();history();
+</script></body></html>
